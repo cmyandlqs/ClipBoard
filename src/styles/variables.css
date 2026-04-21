@@ -1,0 +1,21 @@
+:root {
+  color-scheme: light;
+  font-family:
+    "Segoe UI Variable Display",
+    "SF Pro Display",
+    "PingFang SC",
+    "Microsoft YaHei UI",
+    sans-serif;
+  line-height: 1.5;
+  font-weight: 400;
+
+  --bg: radial-gradient(circle at top, rgba(255, 255, 255, 0.9), rgba(235, 237, 240, 0.82));
+  --panel: rgba(255, 255, 255, 0.72);
+  --panel-strong: rgba(255, 255, 255, 0.92);
+  --text: #1f2937;
+  --muted: #667085;
+  --border: rgba(15, 23, 42, 0.08);
+  --shadow: 0 22px 60px rgba(15, 23, 42, 0.18);
+  --radius-lg: 24px;
+  --radius-md: 18px;
+}
