@@ -19,8 +19,7 @@ export function HistoryList({
   if (loading) {
     return (
       <div className="history-empty">
-        <p>正在加载最近记录...</p>
-        <span>本地历史马上就绪。</span>
+        <p>载入中...</p>
       </div>
     )
   }
@@ -28,8 +27,7 @@ export function HistoryList({
   if (!items.length) {
     return (
       <div className="history-empty">
-        <p>还没有历史记录。</p>
-        <span>你最近使用的 8 条内容会显示在这里。</span>
+        <p>暂无记录</p>
       </div>
     )
   }

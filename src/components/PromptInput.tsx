@@ -17,7 +17,27 @@ export function PromptInput({
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
-    textareaRef.current?.focus()
+    const focusTextarea = () => {
+      textareaRef.current?.focus()
+      const valueLength = textareaRef.current?.value.length ?? 0
+      textareaRef.current?.setSelectionRange(valueLength, valueLength)
+    }
+
+    focusTextarea()
+
+    const handleVisibility = () => {
+      if (document.visibilityState === 'visible') {
+        focusTextarea()
+      }
+    }
+
+    window.addEventListener('focus', focusTextarea)
+    document.addEventListener('visibilitychange', handleVisibility)
+
+    return () => {
+      window.removeEventListener('focus', focusTextarea)
+      document.removeEventListener('visibilitychange', handleVisibility)
+    }
   }, [])
 
   const handleKeyDown = async (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -59,10 +79,14 @@ export function PromptInput({
   return (
     <label className="prompt-input">
       <span className="sr-only">快捷输入框</span>
+      <div className="prompt-input__header">
+        <span>输入</span>
+        <span>Enter</span>
+      </div>
       <textarea
         ref={textareaRef}
-        rows={5}
-        placeholder="输入内容后按 Enter 提交，Shift+Enter 换行，空输入时可用上下键切换历史。"
+        rows={4}
+        placeholder="输入内容..."
         onKeyDown={handleKeyDown}
       />
     </label>

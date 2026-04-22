@@ -13,12 +13,14 @@
     "windows": [
       {
         "title": "ClipBoard",
-        "width": 520,
-        "height": 620,
-        "minWidth": 500,
-        "minHeight": 560,
+        "width": 408,
+        "height": 438,
+        "minWidth": 390,
+        "minHeight": 420,
         "resizable": false,
         "fullscreen": false,
+        "decorations": false,
+        "transparent": true,
         "visible": false,
         "skipTaskbar": true
       }

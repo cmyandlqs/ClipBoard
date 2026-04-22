@@ -18,8 +18,7 @@ export function HotkeySettings({
   return (
     <section className="hotkey-settings" key={current}>
       <div className="hotkey-settings__copy">
-        <p className="hotkey-settings__label">快捷键设置</p>
-        <span>如果默认快捷键冲突，可以在这里切换成其他组合。</span>
+        <p className="hotkey-settings__label">快捷键</p>
       </div>
 
       <div className="hotkey-settings__controls">
@@ -39,7 +38,7 @@ export function HotkeySettings({
           disabled={loading}
           onClick={() => void onSave(selected)}
         >
-          {loading ? '保存中...' : '保存'}
+          {loading ? '...' : '应用'}
         </button>
       </div>
     </section>

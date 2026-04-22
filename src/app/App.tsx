@@ -1,14 +1,16 @@
-import { HotkeySettings } from '../components/HotkeySettings'
-import { QuickTips } from '../components/QuickTips'
+import { useEffect } from 'react'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import { StatusBanner } from '../components/StatusBanner'
-import { StartupToggle } from '../components/StartupToggle'
 import { HistoryList } from '../components/HistoryList'
 import { PromptInput } from '../components/PromptInput'
+import { SettingsPanel } from '../components/SettingsPanel'
+import { WindowChrome } from '../components/WindowChrome'
 import { WindowShell } from '../components/WindowShell'
 import { useAutostart } from '../hooks/useAutostart'
 import { useHistory } from '../hooks/useHistory'
 import { useHotkeySettings } from '../hooks/useHotkeySettings'
 import { useHotkeyStatus } from '../hooks/useHotkeyStatus'
+import { hideMainWindow } from '../services/desktop'
 
 export default function App() {
   const {
@@ -27,6 +29,24 @@ export default function App() {
   const { setStatus: setHotkeyStatus, status: hotkeyStatus } = useHotkeyStatus()
   const { save: saveHotkey, saving: hotkeySaving } = useHotkeySettings()
   const statusMessage = historyError ?? startupError ?? hotkeyStatus.message
+
+  useEffect(() => {
+    let unlisten: (() => void) | undefined
+
+    void getCurrentWindow()
+      .onFocusChanged(({ payload: focused }) => {
+        if (!focused) {
+          void hideMainWindow()
+        }
+      })
+      .then((dispose) => {
+        unlisten = dispose
+      })
+
+    return () => {
+      unlisten?.()
+    }
+  }, [])
 
   const handleSubmit = async (value: string) => {
     const trimmed = value.trim()
@@ -48,17 +68,10 @@ export default function App() {
 
   return (
     <WindowShell>
-      <header className="app-header">
-        <div>
-          <p className="eyebrow">ClipBoard</p>
-          <h1>一键呼出，快速复制。</h1>
-        </div>
-        <p className="header-meta">
-          {hotkeyStatus.registered
-            ? `快捷键 ${hotkeyStatus.shortcut}`
-            : `快捷键 ${hotkeyStatus.shortcut} 不可用`}
-        </p>
-      </header>
+      <WindowChrome
+        hotkey={hotkeyStatus.shortcut}
+        hotkeyAvailable={hotkeyStatus.registered}
+      />
 
       <PromptInput
         onSubmit={handleSubmit}
@@ -67,30 +80,18 @@ export default function App() {
         onReuseSelected={activateCurrent}
       />
 
-      {statusMessage ? (
-        <StatusBanner tone="error" message={statusMessage} />
-      ) : (
-        <StatusBanner message="内容仅保存在本机，历史只保留最近 8 条。" />
-      )}
+      {statusMessage ? <StatusBanner tone="error" message={statusMessage} /> : null}
 
-      <StartupToggle
-        enabled={enabled}
-        loading={loading}
-        onToggle={toggle}
+      <SettingsPanel
+        hotkey={hotkeyStatus.shortcut}
+        hotkeyLoading={hotkeySaving}
+        launchOnStartup={enabled}
+        startupLoading={loading}
+        onSaveHotkey={handleHotkeySave}
+        onToggleStartup={toggle}
       />
 
-      <HotkeySettings
-        current={hotkeyStatus.shortcut}
-        loading={hotkeySaving}
-        onSave={handleHotkeySave}
-      />
-
-      <section className="history-section">
-        <div className="section-heading">
-          <h2>最近记录</h2>
-          <span>{items.length}/8</span>
-        </div>
-
+      <section className="history-section" aria-label="历史记录">
         <HistoryList
           items={items}
           activeId={activeId}
@@ -99,8 +100,6 @@ export default function App() {
           onHighlight={setActiveId}
         />
       </section>
-
-      <QuickTips />
     </WindowShell>
   )
 }

@@ -2,7 +2,7 @@ export function QuickTips() {
   return (
     <section className="quick-tips" aria-label="快捷键说明">
       <div className="quick-tips__item">
-        <span>呼出</span>
+        <span>唤起</span>
         <strong>F12</strong>
       </div>
       <div className="quick-tips__item">

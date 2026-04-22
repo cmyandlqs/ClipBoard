@@ -1,4 +1,5 @@
 import { invoke } from '@tauri-apps/api/core'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 
 export type HotkeyStatus = {
   shortcut: string
@@ -28,4 +29,12 @@ export async function setHotkey(shortcut: string) {
 
 export async function hideMainWindow() {
   return invoke('hide_main_window')
+}
+
+export async function minimizeMainWindow() {
+  return getCurrentWindow().minimize()
+}
+
+export async function startMainWindowDragging() {
+  return getCurrentWindow().startDragging()
 }
